@@ -1,0 +1,27 @@
+{
+  "gesture_hold_start": {
+    "prefix": "gesture_hold_start",
+    "body": "gesture_hold_start()",
+    "description": "Gesture Hold \u00b7 Recognize a long press on a logical clock and suppress it after sufficient movement or early release."
+  },
+  "gesture_hold_step": {
+    "prefix": "gesture_hold_step",
+    "body": "gesture_hold_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Gesture Hold \u00b7 Recognize a long press on a logical clock and suppress it after sufficient movement or early release."
+  },
+  "gesture_hold_command": {
+    "prefix": "gesture_hold_command",
+    "body": "gesture_hold_command(${1:snapshot})",
+    "description": "Gesture Hold \u00b7 Recognize a long press on a logical clock and suppress it after sufficient movement or early release."
+  },
+  "gesture_hold_replay": {
+    "prefix": "gesture_hold_replay",
+    "body": "gesture_hold_replay(${1:events}, ${2:values})",
+    "description": "Gesture Hold \u00b7 Recognize a long press on a logical clock and suppress it after sufficient movement or early release."
+  },
+  "Import gesture_hold": {
+    "prefix": "use_gesture_hold",
+    "body": "use vendor::gesture_hold::gesture_hold;",
+    "description": "Import the installed Gesture Hold module"
+  }
+}

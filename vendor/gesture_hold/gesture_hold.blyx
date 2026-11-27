@@ -1,0 +1,73 @@
+// Recognize a long press on a logical clock and suppress it after sufficient movement or early release.
+use std::cli;
+
+pub fn gesture_hold_start() -> vector { [0, 0, 0] }
+
+pub fn gesture_hold_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 4.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 7.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "down" {
+            return [1, value, 1]; // store_deadline
+        }
+    }
+    // pressed
+    if phase == 1.0 {
+        if event == "tick" && value>=saved {
+            return [2, saved, 2]; // fire_long_press
+        }
+        if event == "moved" {
+            return [3, saved, 3]; // suppress_hold
+        }
+        if event == "up" && value<saved {
+            return [0, 0.0, 4]; // fire_tap
+        }
+        if event == "up" && value>=saved {
+            return [0, 0.0, 2]; // fire_long_press
+        }
+    }
+    // held
+    if phase == 2.0 {
+        if event == "up" {
+            return [0, 0.0, 5]; // release_hold
+        }
+    }
+    // cancelled
+    if phase == 3.0 {
+        if event == "up" {
+            return [0, 0.0, 6]; // clear_gesture
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn gesture_hold_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "store_deadline"; }
+    if action == 2.0 { return "fire_long_press"; }
+    if action == 3.0 { return "suppress_hold"; }
+    if action == 4.0 { return "fire_tap"; }
+    if action == 5.0 { return "release_hold"; }
+    if action == 6.0 { return "clear_gesture"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn gesture_hold_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = gesture_hold_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = gesture_hold_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}
