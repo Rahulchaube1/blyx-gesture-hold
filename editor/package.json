@@ -2,7 +2,7 @@
   "name": "blyx-gesture-hold",
   "displayName": "Gesture Hold for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Recognize a long press on a logical clock and suppress it after sufficient movement or early release.",
   "license": "MIT",
   "engines": {
