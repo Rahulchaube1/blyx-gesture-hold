@@ -1,0 +1,58 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use gesture_hold;
+
+pub fn gesture_hold_verify_install() -> i64 {
+    let mut state = gesture_hold_start();
+    state = gesture_hold_step(state, "down", 50.0);
+    if (gesture_hold_command(state)) != "store_deadline" { return 1; }
+    state = gesture_hold_step(state, "tick", 49.0);
+    if (gesture_hold_command(state)) != "reject" { return 2; }
+    state = gesture_hold_step(state, "tick", 50.0);
+    if (gesture_hold_command(state)) != "fire_long_press" { return 3; }
+    state = gesture_hold_step(state, "up", 60.0);
+    if (gesture_hold_command(state)) != "release_hold" { return 4; }
+    if (len(gesture_hold_step([], "bad", 0.0))) != 0 { return 5; }
+    if (gesture_hold_command(gesture_hold_step(gesture_hold_start(), "unrecognized", 0.0))) != "reject" { return 6; }
+    if (len(gesture_hold_replay(args_new(), [1]))) != 0 { return 7; }
+    let mut events = args_new();
+    events = args_push(events, "down");
+    events = args_push(events, "tick");
+    events = args_push(events, "up");
+    if (gesture_hold_command(gesture_hold_replay(events, [50, 50, 60]))) != "release_hold" { return 8; }
+    let branch_0 = gesture_hold_step([0, 0, 0], "down", 0.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && gesture_hold_command(branch_0) == "store_deadline") != true { return 9; }
+    let branch_1 = gesture_hold_step([1, 0, 0], "tick", 0.0);
+    if (at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && gesture_hold_command(branch_1) == "fire_long_press") != true { return 10; }
+    let branch_2 = gesture_hold_step([1, 0, 0], "moved", 0.0);
+    if (at(branch_2, 0) == 3.0 && at(branch_2, 1) == 0.0 && gesture_hold_command(branch_2) == "suppress_hold") != true { return 11; }
+    let branch_3 = gesture_hold_step([1, 1, 0], "up", 0.0);
+    if (at(branch_3, 0) == 0.0 && at(branch_3, 1) == 0.0 && gesture_hold_command(branch_3) == "fire_tap") != true { return 12; }
+    let branch_4 = gesture_hold_step([1, 0, 0], "up", 0.0);
+    if (at(branch_4, 0) == 0.0 && at(branch_4, 1) == 0.0 && gesture_hold_command(branch_4) == "fire_long_press") != true { return 13; }
+    let branch_5 = gesture_hold_step([2, 0, 0], "up", 0.0);
+    if (at(branch_5, 0) == 0.0 && at(branch_5, 1) == 0.0 && gesture_hold_command(branch_5) == "release_hold") != true { return 14; }
+    let branch_6 = gesture_hold_step([3, 0, 0], "up", 0.0);
+    if (at(branch_6, 0) == 0.0 && at(branch_6, 1) == 0.0 && gesture_hold_command(branch_6) == "clear_gesture") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn gesture_hold_check_name(code: i64) -> str {
+    if code == 1 { return "down 50.0: store_deadline"; }
+    if code == 2 { return "tick 49.0: reject"; }
+    if code == 3 { return "tick 50.0: fire_long_press"; }
+    if code == 4 { return "up 60.0: release_hold"; }
+    if code == 5 { return "len(gesture_hold_step([], \"bad\", 0.0))"; }
+    if code == 6 { return "gesture_hold_command(gesture_hold_step(gesture_hold_start(), \"unrecognized\", 0.0))"; }
+    if code == 7 { return "len(gesture_hold_replay(args_new(), [1]))"; }
+    if code == 8 { return "gesture_hold_command(gesture_hold_replay(events, [50, 50, 60]))"; }
+    if code == 9 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && gesture_hold_command(branch_0) == \"store_deadline\""; }
+    if code == 10 { return "at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && gesture_hold_command(branch_1) == \"fire_long_press\""; }
+    if code == 11 { return "at(branch_2, 0) == 3.0 && at(branch_2, 1) == 0.0 && gesture_hold_command(branch_2) == \"suppress_hold\""; }
+    if code == 12 { return "at(branch_3, 0) == 0.0 && at(branch_3, 1) == 0.0 && gesture_hold_command(branch_3) == \"fire_tap\""; }
+    if code == 13 { return "at(branch_4, 0) == 0.0 && at(branch_4, 1) == 0.0 && gesture_hold_command(branch_4) == \"fire_long_press\""; }
+    if code == 14 { return "at(branch_5, 0) == 0.0 && at(branch_5, 1) == 0.0 && gesture_hold_command(branch_5) == \"release_hold\""; }
+    if code == 15 { return "at(branch_6, 0) == 0.0 && at(branch_6, 1) == 0.0 && gesture_hold_command(branch_6) == \"clear_gesture\""; }
+    ""
+}

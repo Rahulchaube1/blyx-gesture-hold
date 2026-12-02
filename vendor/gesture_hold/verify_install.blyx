@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = gesture_hold_verify_install();
+    if failed != 0 {
+        stderr_line("gesture_hold: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(gesture_hold_check_name(failed));
+        process_exit(1);
+    }
+    println!("gesture_hold: installation checks passed");
+}
