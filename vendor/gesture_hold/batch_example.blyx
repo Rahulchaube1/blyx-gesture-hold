@@ -1,0 +1,13 @@
+use std::cli;
+use gesture_hold;
+use batch;
+
+fn main() {
+    let first = gesture_hold_replay_chunk(gesture_hold_start(), args_push(args_push(args_new(), "down"), "unrecognized"), [50.0, 0]);
+    let checkpoint = gesture_hold_resume(first);
+    let tail = gesture_hold_replay_chunk(checkpoint, args_push(args_push(args_new(), "tick"), "up"), [50.0, 60.0]);
+    println!("Accepted events before retry");
+    println!(at(first, 1));
+    println!(gesture_hold_command(checkpoint));
+    println!(gesture_hold_command(gesture_hold_resume(tail)));
+}
